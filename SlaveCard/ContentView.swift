@@ -6,14 +6,18 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var store = DeckStore()
+
     var body: some View {
-        VStack {
-            Image(systemName: "rectangle.portrait.on.rectangle.portrait.angled")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("SlaveCard")
+        TabView {
+            HomeView()
+                .tabItem { Label("首页", systemImage: "square.stack.fill") }
+            SettingsView()
+                .tabItem { Label("设置", systemImage: "gearshape.fill") }
+            ProfileView()
+                .tabItem { Label("我的", systemImage: "person.fill") }
         }
-        .padding()
+        .environmentObject(store)
     }
 }
 
