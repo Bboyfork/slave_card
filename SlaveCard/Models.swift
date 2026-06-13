@@ -34,6 +34,55 @@ enum Rarity: String, Codable, CaseIterable, Identifiable, CodingKeyRepresentable
 
     /// 项目内置的默认白板背景图
     var defaultImageName: String { "card_bg_\(rawValue)" }
+
+    /// 金属高光色（边框顶部提亮用）
+    var lightColor: Color {
+        switch self {
+        case .common: Color(red: 0.88, green: 0.90, blue: 0.94)
+        case .rare: Color(red: 0.58, green: 0.80, blue: 1.0)
+        case .epic: Color(red: 0.83, green: 0.58, blue: 0.98)
+        case .legendary: Color(red: 1.0, green: 0.82, blue: 0.42)
+        }
+    }
+
+    /// 金属暗部色（边框底部压暗、凹陷描边用）
+    var darkColor: Color {
+        switch self {
+        case .common: Color(red: 0.30, green: 0.32, blue: 0.36)
+        case .rare: Color(red: 0.07, green: 0.22, blue: 0.46)
+        case .epic: Color(red: 0.28, green: 0.08, blue: 0.48)
+        case .legendary: Color(red: 0.52, green: 0.24, blue: 0.02)
+        }
+    }
+
+    /// 占位画窗里的稀有度图标
+    var symbolName: String {
+        switch self {
+        case .common: "shield.lefthalf.filled"
+        case .rare: "diamond.fill"
+        case .epic: "seal.fill"
+        case .legendary: "crown.fill"
+        }
+    }
+
+    /// 金属拉丝渐变：亮 → 本色 → 暗 → 回光，做出立体边框
+    func metalGradient(golden: Bool) -> LinearGradient {
+        if golden {
+            return LinearGradient(
+                colors: [
+                    Color(red: 1.0, green: 0.92, blue: 0.58),
+                    Color(red: 0.93, green: 0.70, blue: 0.22),
+                    Color(red: 0.60, green: 0.38, blue: 0.06),
+                    Color(red: 0.97, green: 0.78, blue: 0.34),
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+        }
+        return LinearGradient(
+            colors: [lightColor, color, darkColor, color.opacity(0.85)],
+            startPoint: .top, endPoint: .bottom
+        )
+    }
 }
 
 struct Card: Identifiable, Codable, Hashable {

@@ -12,11 +12,15 @@ final class DeckStore: ObservableObject {
 
     private let folder: URL
 
+    /// 首次启动注入默认卡组的标记键
+    private static let seededKey = "didSeedDefaultDeck.v1"
+
     init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         folder = docs.appendingPathComponent("Decks", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         load()
+        seedDefaultDeckIfNeeded()
     }
 
     private static let encoder: JSONEncoder = {
@@ -31,13 +35,46 @@ final class DeckStore: ObservableObject {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]))
             ?? []
         var list: [Deck] = []
+        var seen = Set<UUID>()
         for url in files where url.pathExtension == "json" {
             if let data = try? Data(contentsOf: url),
                let deck = try? JSONDecoder().decode(Deck.self, from: data) {
-                list.append(deck)
+                // 同一 id 只保留一份，避免重复文件导致卡组重复
+                if seen.insert(deck.id).inserted {
+                    list.append(deck)
+                }
             }
         }
         decks = list.sorted { $0.name < $1.name }
+    }
+
+    // MARK: - 首次启动的默认卡组
+
+    private func seedDefaultDeckIfNeeded() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: Self.seededKey) else { return }
+        defaults.set(true, forKey: Self.seededKey)
+        // 只在用户尚无任何卡组时注入，且作为普通卡组落盘（可编辑/删除/分享）
+        guard decks.isEmpty else { return }
+        save(Self.makeDefaultDeck())
+    }
+
+    static func makeDefaultDeck() -> Deck {
+        Deck(
+            name: "今晚谁刷碗？",
+            goldenChance: 5,
+            cards: [
+                Card(name: "大冤种老公刷",
+                     detail: "恭喜中奖，今晚劳模非你莫属。油花饭渣正夹道欢迎，围裙已替你系好，刷完记得验收，看手有没有更白嫩。",
+                     rarity: .common, probability: 40),
+                Card(name: "小心眼老婆刷",
+                     detail: "刷？也行。丑话说前头，今晚但凡磕了碰了，沙发与门外二选一，至于进不进屋，明天再议。",
+                     rarity: .rare, probability: 40),
+                Card(name: "不必刷了！",
+                     detail: "全体罢工！碗筷泡进水池自生自灭，是留着养金针菇，还是明早出门下馆子，二选一。",
+                     rarity: .legendary, probability: 20),
+            ]
+        )
     }
 
     /// 保存卡组：先自动平衡概率到 100%，再落盘
@@ -88,10 +125,9 @@ final class DeckStore: ObservableObject {
         } catch {
             throw DeckError.invalidJSON
         }
-        // 避免和已有卡组撞 id
-        if decks.contains(where: { $0.id == deck.id }) {
-            deck.id = UUID()
-        }
+        // 导入一律重新分配内部 id（卡组 + 卡牌），保证身份唯一、永不撞车
+        deck.id = UUID()
+        deck.cards = deck.cards.map { var c = $0; c.id = UUID(); return c }
         save(deck)
         return deck
     }
@@ -107,8 +143,20 @@ final class DeckStore: ObservableObject {
         return try importJSON(string)
     }
 
+    /// 导出用 JSON：剥掉内部 id（卡组 + 卡牌），id 不跟随分享
+    private func exportData(_ deck: Deck) -> Data? {
+        guard let raw = try? Self.encoder.encode(deck),
+              var obj = try? JSONSerialization.jsonObject(with: raw) as? [String: Any] else { return nil }
+        obj.removeValue(forKey: "id")
+        if var cards = obj["cards"] as? [[String: Any]] {
+            for i in cards.indices { cards[i].removeValue(forKey: "id") }
+            obj["cards"] = cards
+        }
+        return try? JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+    }
+
     func exportString(_ deck: Deck) -> String {
-        guard let data = try? Self.encoder.encode(deck) else { return "" }
+        guard let data = exportData(deck) else { return "" }
         return String(data: data, encoding: .utf8) ?? ""
     }
 
@@ -117,7 +165,7 @@ final class DeckStore: ObservableObject {
         let name = deck.name.isEmpty ? "卡组" : deck.name
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(name).json")
-        guard let data = try? Self.encoder.encode(deck) else { return nil }
+        guard let data = exportData(deck) else { return nil }
         do {
             try data.write(to: url, options: .atomic)
             return url

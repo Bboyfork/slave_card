@@ -117,11 +117,8 @@ private struct DeckTile: View {
                     .foregroundStyle(Color(red: 1.0, green: 0.85, blue: 0.4))
             }
             Spacer()
-            Image("card_back")
-                .resizable()
-                .aspectRatio(750.0 / 1050.0, contentMode: .fit)
+            CardBackView()
                 .frame(height: 130)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
                 .rotationEffect(.degrees(8))
                 .shadow(color: .black.opacity(0.4), radius: 6, x: 2, y: 3)
         }
@@ -148,21 +145,24 @@ private struct DeckTile: View {
 
 // MARK: - 通用
 
-/// 炉石风金色大按钮
+/// 炉石风金色大按钮；scale 可整体放大（默认 1）
 struct HearthButton: View {
     let title: String
+    var scale: CGFloat = 1
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 32, weight: .heavy))
+                .font(.system(size: 32 * scale, weight: .heavy))
                 .foregroundStyle(Color(red: 0.32, green: 0.18, blue: 0.04))
-                .padding(.vertical, 20)
-                .padding(.horizontal, 56)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.vertical, 20 * scale)
+                .padding(.horizontal, 56 * scale)
                 .background(Capsule().fill(goldGradient))
-                .overlay(Capsule().strokeBorder(Color(red: 0.5, green: 0.32, blue: 0.08), lineWidth: 3))
-                .shadow(color: .yellow.opacity(0.55), radius: 14)
+                .overlay(Capsule().strokeBorder(Color(red: 0.5, green: 0.32, blue: 0.08), lineWidth: 3 * scale))
+                .shadow(color: .yellow.opacity(0.55), radius: 14 * scale)
         }
         .buttonStyle(.plain)
     }

@@ -30,9 +30,14 @@ struct GameView: View {
                     .padding(.horizontal, 40)
                 Spacer()
                 bottomArea
-                    .frame(height: 110)
+                    .frame(height: 150)
                     .padding(.bottom, 24)
             }
+        }
+        // 揭晓后：点击屏幕任意位置即可收下卡牌
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if phase == .revealed { collectAndReset() }
         }
     }
 
@@ -89,9 +94,6 @@ struct GameView: View {
         }
         .scaleEffect(cardScale)
         .opacity(cardOpacity)
-        .onTapGesture {
-            if phase == .revealed { collectAndReset() }
-        }
     }
 
     // MARK: - 底部按钮
@@ -105,7 +107,7 @@ struct GameView: View {
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.white.opacity(0.6))
             } else if flipAngle == 0 {
-                HearthButton(title: "抽一发", action: draw)
+                HearthButton(title: "抽一发", scale: 1.7, action: draw)
             }
         case .revealed:
             VStack(spacing: 6) {
