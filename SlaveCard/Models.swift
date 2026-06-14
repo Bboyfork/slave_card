@@ -32,9 +32,6 @@ enum Rarity: String, Codable, CaseIterable, Identifiable, CodingKeyRepresentable
         }
     }
 
-    /// 项目内置的默认白板背景图
-    var defaultImageName: String { "card_bg_\(rawValue)" }
-
     /// 金属高光色（边框顶部提亮用）
     var lightColor: Color {
         switch self {
@@ -115,15 +112,18 @@ struct Card: Identifiable, Codable, Hashable {
 struct Deck: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var name: String = ""
+    /// 无限模式：开=可重复抽到（每次独立）；关=抽过即消耗。默认关
+    var infinite: Bool = false
     /// 金卡独立概率，百分数数值
     var goldenChance: Double = 5
     /// 稀有度 → 相册照片 localIdentifier；未配置或读不到时用默认白板背景
     var backgrounds: [Rarity: String] = [:]
     var cards: [Card] = []
 
-    init(id: UUID = UUID(), name: String = "", goldenChance: Double = 5, backgrounds: [Rarity: String] = [:], cards: [Card] = []) {
+    init(id: UUID = UUID(), name: String = "", infinite: Bool = false, goldenChance: Double = 5, backgrounds: [Rarity: String] = [:], cards: [Card] = []) {
         self.id = id
         self.name = name
+        self.infinite = infinite
         self.goldenChance = goldenChance
         self.backgrounds = backgrounds
         self.cards = cards
@@ -133,6 +133,7 @@ struct Deck: Identifiable, Codable, Hashable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? "未命名卡组"
+        infinite = try c.decodeIfPresent(Bool.self, forKey: .infinite) ?? false
         goldenChance = try c.decodeIfPresent(Double.self, forKey: .goldenChance) ?? 5
         backgrounds = try c.decodeIfPresent([Rarity: String].self, forKey: .backgrounds) ?? [:]
         cards = try c.decodeIfPresent([Card].self, forKey: .cards) ?? []

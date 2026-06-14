@@ -10,6 +10,8 @@ struct CardFaceView: View {
     let card: Card
     let deck: Deck
     let isGolden: Bool
+    /// 是否显示名称/描述块与稀有度角标；缩略图传 false，只留相框+背景
+    var showsInfo: Bool = true
 
     @State private var customImage: PlatformImage?
     @State private var loadFailed = false
@@ -50,8 +52,9 @@ struct CardFaceView: View {
         }
         .compositingGroup()
         .shadow(
-            color: isGolden ? Color(red: 1, green: 0.85, blue: 0.4).opacity(0.7) : card.rarity.color.opacity(0.45),
-            radius: isGolden ? 24 : 12, y: 6
+            color: showsInfo ? (isGolden ? Color(red: 1, green: 0.85, blue: 0.4).opacity(0.7) : card.rarity.color.opacity(0.45)) : .clear,
+            radius: showsInfo ? (isGolden ? 24 : 12) : 0,
+            y: showsInfo ? 6 : 0
         )
     }
 
@@ -87,7 +90,9 @@ struct CardFaceView: View {
                 }
             }
             // 雾蒙蒙说明块
-            infoBlock(W: W, H: H)
+            if showsInfo {
+                infoBlock(W: W, H: H)
+            }
         }
         .frame(width: W - border * 2, height: H - border * 2)
         .clipShape(RoundedRectangle(cornerRadius: innerCR, style: .continuous))
@@ -96,8 +101,10 @@ struct CardFaceView: View {
                 .strokeBorder(Color.black.opacity(0.35), lineWidth: 1.5)
         }
         .overlay(alignment: .topTrailing) {  // 稀有度宝石角标
-            rarityBadge(W: W, H: H)
-                .padding(W * 0.025)
+            if showsInfo {
+                rarityBadge(W: W, H: H)
+                    .padding(W * 0.025)
+            }
         }
         .position(x: W / 2, y: H / 2)
     }

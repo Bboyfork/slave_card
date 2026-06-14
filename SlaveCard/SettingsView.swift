@@ -21,15 +21,6 @@ struct SettingsView: View {
         NavigationStack {
             deckList
                 .navigationTitle("设置")
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button {
-                            showAddDialog = true
-                        } label: {
-                            Image(systemName: "plus")
-                        }
-                    }
-                }
         }
         .confirmationDialog("添加卡组", isPresented: $showAddDialog, titleVisibility: .visible) {
             Button("创建卡组") { editingDeck = Deck(name: "") }
@@ -107,6 +98,15 @@ struct SettingsView: View {
                         showHelp = true
                     } label: {
                         Image(systemName: "questionmark.circle")
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.tint)
+                    Spacer()
+                    Button {
+                        showAddDialog = true
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title2)
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.tint)

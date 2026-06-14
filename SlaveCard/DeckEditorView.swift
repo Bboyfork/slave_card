@@ -25,6 +25,7 @@ struct DeckEditorView: View {
         NavigationStack {
             Form {
                 nameSection
+                typeSection
                 cardsSection
                 backgroundSection
                 goldenSection
@@ -64,6 +65,18 @@ struct DeckEditorView: View {
     private var nameSection: some View {
         Section("卡组名称") {
             TextField("给卡组起个名字", text: $draft.name)
+        }
+    }
+
+    // MARK: - 类型
+
+    private var typeSection: some View {
+        Section {
+            Toggle("无限", isOn: $draft.infinite)
+        } footer: {
+            Text(draft.infinite
+                 ? "无限：每次抽取互相独立，同一张卡可反复抽到。"
+                 : "关闭（默认）：抽过的卡牌会被消耗，本轮不再抽到；剩余卡牌的相对概率不变。")
         }
     }
 
@@ -130,7 +143,7 @@ struct DeckEditorView: View {
                         .foregroundStyle(rarity.color)
                         .bold()
                     Spacer()
-                    Text(draft.backgrounds[rarity] == nil ? "默认白板" : "相册照片")
+                    Text(draft.backgrounds[rarity] == nil ? "默认卡面" : "相册照片")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -199,34 +212,14 @@ struct DeckEditorView: View {
 
 // MARK: - 稀有度背景缩略图
 
+/// 复用卡面渲染（相框 + 满幅背景，隐藏文字与角标），保证缩略图与实际卡牌一致
 private struct RarityThumb: View {
     let deck: Deck
     let rarity: Rarity
 
-    @State private var image: PlatformImage?
-
-    private var identifier: String? { deck.backgrounds[rarity] }
-
     var body: some View {
-        Group {
-            if let image {
-                Image(platformImage: image)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                Image(rarity.defaultImageName)
-                    .resizable()
-                    .scaledToFill()
-            }
-        }
-        .frame(width: 36, height: 50)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(rarity.color, lineWidth: 1.5))
-        .task(id: identifier) {
-            image = nil
-            guard let identifier else { return }
-            image = await PhotoLoader.loadImage(identifier: identifier, targetSize: CGSize(width: 108, height: 150))
-        }
+        CardFaceView(card: Card(rarity: rarity), deck: deck, isGolden: false, showsInfo: false)
+            .frame(width: 38, height: 53)
     }
 }
 
