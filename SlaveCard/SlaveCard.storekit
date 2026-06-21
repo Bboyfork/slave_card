@@ -1,0 +1,60 @@
+{
+  "identifier" : "C8F1A0D2-3B4E-4A77-9C21-5E7D8F2B6A14",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "6.00",
+      "familyShareable" : false,
+      "internalID" : "A1B2C3D4-0006-4000-8000-000000000006",
+      "localizations" : [
+        {
+          "description" : "送开发者一张稀有卡，谢谢支持",
+          "displayName" : "稀有打赏",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "bboyfork.SlaveCard.tip6",
+      "referenceName" : "稀有打赏",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "18.00",
+      "familyShareable" : false,
+      "internalID" : "A1B2C3D4-0018-4000-8000-000000000018",
+      "localizations" : [
+        {
+          "description" : "送开发者一张史诗卡，谢谢支持",
+          "displayName" : "史诗打赏",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "bboyfork.SlaveCard.tip18",
+      "referenceName" : "史诗打赏",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "38.00",
+      "familyShareable" : false,
+      "internalID" : "A1B2C3D4-0038-4000-8000-000000000038",
+      "localizations" : [
+        {
+          "description" : "送开发者一张传说卡，谢谢支持",
+          "displayName" : "传说打赏",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "bboyfork.SlaveCard.tip38",
+      "referenceName" : "传说打赏",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
